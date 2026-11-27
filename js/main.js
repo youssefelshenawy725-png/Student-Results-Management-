@@ -11,11 +11,21 @@ class Student {
     }
 
     set grades(value) {
-        if (!Array.isArray(value) || value.length !== 3 ||
-            value.some(g => g === "" || g === null || g < 0 || g > 100)) {
+        if (!Array.isArray(value) || value.length !== 3) {
             throw new Error("يجب إدخال ثلاث درجات من 0 إلى 100");
         }
-        this.#grades = value.map(Number);
+
+        const numericGrades = value.map(g =>
+            g === "" || g === null ? NaN : Number(g)
+        );
+
+        if (numericGrades.some(g =>
+            !Number.isFinite(g) || g < 0 || g > 100
+        )) {
+            throw new Error("يجب إدخال ثلاث درجات من 0 إلى 100");
+        }
+
+        this.#grades = numericGrades;
     }
 
     get grades() {
@@ -23,10 +33,15 @@ class Student {
     }
 
     set attendance(value) {
-        if (value === "" || value === null || value < 0 || value > 100) {
+        const numericAttendance =
+            value === "" || value === null ? NaN : Number(value);
+
+        if (!Number.isFinite(numericAttendance) ||
+            numericAttendance < 0 || numericAttendance > 100) {
             throw new Error("نسبة الحضور يجب أن تكون من 0 إلى 100");
         }
-        this.#attendance = Number(value);
+
+        this.#attendance = numericAttendance;
     }
 
     get attendance() {
@@ -34,7 +49,9 @@ class Student {
     }
 
     calculateAverage() {
-        return this.#grades.reduce((sum, grade) => sum + grade, 0) / 3;
+        return this.#grades.reduce(
+            (sum, grade) => sum + grade, 0
+        ) / 3;
     }
 
     evaluateGrade() {
@@ -48,14 +65,17 @@ class Student {
     }
 
     finalResult() {
-        return this.calculateAverage() >= 50 && this.#attendance >= 75
+        return this.calculateAverage() >= 50 &&
+            this.#attendance >= 75
             ? "ناجح"
             : "راسب";
     }
 }
 
+// مصفوفة الطلاب
 const students = [];
 
+// عناصر الصفحة
 const studentName = document.getElementById("studentName");
 const grade1 = document.getElementById("grade1");
 const grade2 = document.getElementById("grade2");
@@ -69,6 +89,7 @@ const errorMessage = document.getElementById("errorMessage");
 const studentsList = document.getElementById("studentsList");
 const mercyReport = document.getElementById("mercyReport");
 
+// إضافة طالب
 addStudentBtn.addEventListener("click", function () {
     try {
         errorMessage.textContent = "";
@@ -108,6 +129,7 @@ addStudentBtn.addEventListener("click", function () {
     }
 });
 
+// لجنة الرأفة
 mercyBtn.addEventListener("click", function () {
     const eligibleStudents = students.filter(student => {
         const average = student.calculateAverage();
@@ -120,7 +142,8 @@ mercyBtn.addEventListener("click", function () {
     }));
 
     if (adjustedStudents.length === 0) {
-        mercyReport.textContent = "لا يوجد طلاب مستحقون للجنة الرأفة.";
+        mercyReport.textContent =
+            "لا يوجد طلاب مستحقون للجنة الرأفة.";
         return;
     }
 
@@ -132,7 +155,12 @@ mercyBtn.addEventListener("click", function () {
 
     mercyReport.innerHTML = `
         <p>عدد الطلاب المستحقين: ${adjustedStudents.length}</p>
-        <p>أسماء الطلاب: ${adjustedStudents.map(s => s.name).join("، ")}</p>
-        <p>المتوسط بعد إضافة درجات الرأفة: ${overallAverage.toFixed(2)}</p>
+
+        <p>أسماء الطلاب:
+        ${adjustedStudents.map(s => s.name).join("، ")}</p>
+
+        <p>المتوسط بعد إضافة درجات الرأفة:
+        ${overallAverage.toFixed(2)}</p>
     `;
 });
+
