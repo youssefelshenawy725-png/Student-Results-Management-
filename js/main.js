@@ -1,4 +1,3 @@
-
 class Student {
     #grades;
     #attendance;
@@ -73,7 +72,7 @@ class Student {
 }
 
 // مصفوفة الطلاب
-const students = [];
+const studentsList = [];
 
 // عناصر الصفحة
 const studentName = document.getElementById("studentName");
@@ -86,7 +85,7 @@ const addStudentBtn = document.getElementById("addStudentBtn");
 const mercyBtn = document.getElementById("mercyBtn");
 
 const errorMessage = document.getElementById("errorMessage");
-const studentsList = document.getElementById("studentsList");
+const studentsListElement = document.getElementById("studentsList");
 const mercyReport = document.getElementById("mercyReport");
 
 // إضافة طالب
@@ -101,15 +100,15 @@ addStudentBtn.addEventListener("click", function () {
         }
 
         const student = new Student(
-            students.length + 1,
+            studentsList.length + 1,
             name,
             [grade1.value, grade2.value, grade3.value],
             attendance.value
         );
 
-        students.push(student);
+        studentsList.push(student);
 
-        studentsList.innerHTML += `
+        studentsListElement.innerHTML += `
             <div class="alert alert-light border">
                 <strong>${student.name}</strong>
                 - المتوسط: ${student.calculateAverage().toFixed(2)}
@@ -131,7 +130,7 @@ addStudentBtn.addEventListener("click", function () {
 
 // لجنة الرأفة
 mercyBtn.addEventListener("click", function () {
-    const eligibleStudents = students.filter(student => {
+    const eligibleStudents = studentsList.filter(student => {
         const average = student.calculateAverage();
         return average >= 40 && average <= 49;
     });
@@ -163,4 +162,3 @@ mercyBtn.addEventListener("click", function () {
         ${overallAverage.toFixed(2)}</p>
     `;
 });
-
